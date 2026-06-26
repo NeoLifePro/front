@@ -1,0 +1,144 @@
+<main class="main">
+    <div>
+        <h1 class="last-7-days-items">Weekly drop</h1>
+
+        <div class="items-info">
+            <div class="items-info-box">
+                <div class="items-info-box-text">Total items</div>
+                <div class="items-info-values" id="items-total-items">{{ totalItems }}</div>
+            </div>
+            <div class="items-info-box">
+                <div class="items-info-box-text">Total value</div>
+                <div class="items-info-values" id="items-total-value">{{ totalValue.toFixed(2) }} €</div>
+            </div>
+            <div class="items-info-box">
+                <div class="items-info-box-text">Unique items</div>
+                <div class="items-info-values" id="items-Unique-items">{{ uniqueItems }}</div>
+            </div>
+
+            <div class="items-page-selector">
+                <button type="button" (click)="togglePage()">
+                    <span id="selectPage">{{ selectedPage }}</span>
+                </button>
+            </div>
+        </div>
+
+
+        <div class="items-table-box">
+        
+
+            <div class="items-table-header">
+                <div class="items-table-title">
+                    <i class="ph ph-list-dashes"></i>
+                    <span>Dropped Items</span>
+                </div>
+
+                <div class="items-table-actions">
+                    <input
+                        type="text"
+                        id="lastdrop-search"
+                        [value]="searchQuery"
+                        [placeholder]="searchPlaceholder"
+                        (input)="updateSearch($any($event.target).value)"
+                    />
+
+                    <div class="items-sort">
+                        <button
+                            id="lastdrop-sort-trigger"
+                            class="items-sort-trigger"
+                            type="button"
+                            (click)="toggleSortMenu()"
+                        >
+                            <span id="lastdrop-sort-label">{{ selectedSort }}</span>
+                            <i class="ph ph-caret-down" [class.open]="sortMenuOpen"></i>
+                        </button>
+
+                        @if (sortMenuOpen) {
+                            <div id="lastdrop-sort-menu" class="items-sort-menu">
+                                @for (option of sortOptions; track option.value) {
+                                    <button
+                                        class="sort-option"
+                                        type="button"
+                                        [attr.data-value]="option.value"
+                                        (click)="selectSort(option.label)"
+                                    >
+                                        {{ option.label }}
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="items-table">
+                <table class="items-table-content">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Profile</th>
+                            <th>Count</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                            <th>Rarity</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="items-table-body" id="lastdrop-table-body">
+                        @for (item of pagedItems; track item.name) {
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td class="text-center">{{ item.owner }}</td>
+                                <td class="text-center">{{ item.count }}</td>
+                                <td class="text-right">{{ item.price.toFixed(2) }} €</td>
+                                <td class="text-right">{{ itemTotal(item).toFixed(2) }} €</td>
+                                <td class="text-center">{{ item.rarity }}</td>
+                                <td class="text-center">View</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (totalRows > pageSize) {
+                <div class="items-pagination">
+                    <span class="items-pagination-info">
+                        Showing {{ pageStart }}-{{ pageEnd }} of {{ totalRows }}
+                    </span>
+
+                    <div class="items-pagination-controls">
+                        <button
+                            class="items-pagination-button"
+                            type="button"
+                            [disabled]="currentPage === 1"
+                            (click)="previousPage()"
+                        >
+                            <i class="ph ph-caret-left"></i>
+                        </button>
+
+                        <span class="items-pagination-page">
+                            Page {{ currentPage }} of {{ totalPages }}
+                        </span>
+
+                        <button
+                            class="items-pagination-button"
+                            type="button"
+                            [disabled]="currentPage === totalPages"
+                            (click)="nextPage()"
+                        >
+                            <i class="ph ph-caret-right"></i>
+                        </button>
+                    </div>
+                </div>
+            }
+
+            @if (totalRows === 0) {
+                <div id="lastdrop-empty" class="items-empty">
+                    <i class="ph ph-package"></i>
+                    <p>No items dropped yet</p>
+                    <span>Items will appear here when received from external source</span>
+                </div>
+            }
+        </div>
+    </div>
+</main>

@@ -1,0 +1,33 @@
+<main class="main">
+  <aside class="aside">
+    <div class="aside-content">
+      <div class="aside-logo">
+        <img class="sapphire-icon" src="/sapphire_icon_clean_512.png" alt="Sapphire">
+
+        <div class="logo-text">
+          <span>NXPANEL</span>
+          <span>Sapphire Edition</span>
+        </div>
+      </div>
+
+      <div class="aside-buttons">
+        <i class="ph ph-clock-counter-clockwise text-lg"></i>
+        <a routerLink="/app/items" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active" class="nav-button">
+          <span class="material-symbols-outlined">Items</span>
+        </a>
+
+        <a routerLink="/app/accounts" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active" class="nav-button">
+          <span class="material-symbols-outlined">Accounts</span>
+        </a>
+
+        <a routerLink="/app/storage" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active" class="nav-button">
+          <span class="material-symbols-outlined">Storage</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <section class="page-content">
+    <router-outlet></router-outlet>
+  </section>
+</main>

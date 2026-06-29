@@ -1,1 +1,15 @@
-<p>public-layout works!</p>
+<main class="main">
+    <header>
+        <div class="nav">
+            <a class="nav-item" routerLink="/home">Home</a>
+
+            <div class="right">
+                <a class="nav-item" routerLink="/auth">Auth</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="page-content">
+        <router-outlet></router-outlet>
+    </section>
+</main>

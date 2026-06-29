@@ -1,0 +1,494 @@
+:host {
+    display: block;
+    min-height: 100vh;
+    background: #070b1a;
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.page-content {
+    box-sizing: border-box;
+    min-height: 100vh;
+}
+
+#accounts-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 16% 18%, rgba(56, 189, 248, 0.14), transparent 22rem),
+        radial-gradient(circle at 84% 24%, rgba(37, 99, 235, 0.16), transparent 24rem),
+        radial-gradient(circle at 52% 0%, rgba(109, 40, 217, 0.10), transparent 28rem);
+}
+
+.accounts-title {
+    color: transparent;
+    background: linear-gradient(90deg, #e0f2fe, #38bdf8, #2563eb);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.accounts-grid {
+    display: grid;
+    grid-template-columns: 40px minmax(160px, 1fr) 120px 70px 100px 80px 90px 70px 60px;
+    align-items: center;
+}
+
+.account-row {
+    color: #a1a1aa;
+    transition: background 0.2s ease;
+}
+
+.account-row:hover {
+    background: rgba(56, 189, 248, 0.06);
+}
+
+.panel-action-btn,
+.vm-manager-button,
+.secondary-button,
+.primary-button,
+.vm-add-button,
+.link-button,
+.edit-account-item,
+.vm-chip,
+.select-option {
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    transition: 0.2s ease;
+}
+
+.panel-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.625rem 0.9rem;
+    color: #f4f4f5;
+    background: rgba(24, 24, 27, 0.5);
+    border-color: #27272a;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.panel-action-btn:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(19, 40, 74, 0.75);
+}
+
+.steam-guard-btn {
+    color: #38bdf8;
+    background: rgba(14, 165, 233, 0.1);
+    border-color: rgba(14, 165, 233, 0.24);
+}
+
+.add-account-btn,
+.sapphire-button {
+    color: #ffffff;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 25px rgba(37, 99, 235, 0.32);
+}
+
+.add-account-btn:hover,
+.sapphire-button:hover {
+    background: linear-gradient(135deg, #7dd3fc, #2563eb);
+}
+
+.sky-button,
+.vm-add-button {
+    color: #ffffff;
+    background: #0ea5e9;
+    box-shadow: 0 0 25px rgba(59, 130, 246, 0.28);
+}
+
+.sky-button:hover,
+.vm-add-button:hover {
+    background: #38bdf8;
+}
+
+.vm-manager-button {
+    padding: 0.625rem 1.25rem;
+    color: #38bdf8;
+    background: rgba(14, 165, 233, 0.1);
+    border-color: rgba(14, 165, 233, 0.2);
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.vm-manager-button:hover {
+    background: rgba(14, 165, 233, 0.2);
+}
+
+.link-button {
+    width: 2rem;
+    height: 2rem;
+    color: #a1a1aa;
+    background: rgba(24, 24, 27, 0.75);
+    border-color: #27272a;
+}
+
+.link-button:hover {
+    color: #ffffff;
+    border-color: rgba(56, 189, 248, 0.45);
+}
+
+.modal-shell {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+.modal-top {
+    z-index: 1000000;
+}
+
+.modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+}
+
+.modal-backdrop.stronger {
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+}
+
+.modal-card {
+    position: relative;
+    width: 100%;
+    margin: 0 1rem;
+    padding: 1.75rem;
+    border: 1px solid #27272a;
+    border-radius: 1.5rem;
+    background: #121214;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    opacity: 1;
+    transform: scale(1);
+    transition: 0.3s ease;
+}
+
+.modal-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sapphire-icon-box {
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.sky-icon {
+    background: rgba(14, 165, 233, 0.1);
+    border: 1px solid rgba(14, 165, 233, 0.2);
+}
+
+.danger-icon {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.22);
+}
+
+.modal-close-button {
+    color: #71717a;
+    background: transparent;
+    border: 0;
+    transition: 0.2s ease;
+}
+
+.modal-close-button:hover {
+    color: #ffffff;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #71717a;
+    font-size: 0.625rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.form-input,
+.select-trigger {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #27272a;
+    border-radius: 0.75rem;
+    background: #18181b;
+    color: #ffffff;
+    outline: none;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    transition: 0.2s ease;
+}
+
+.form-input::placeholder {
+    color: #52525b;
+}
+
+.sapphire-focus:focus,
+.sapphire-focus:hover {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+}
+
+.sky-focus:focus,
+.sky-focus:hover {
+    border-color: #0ea5e9;
+}
+
+.select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.select-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    max-height: 12rem;
+    overflow-y: auto;
+    border: 1px solid #27272a;
+    border-radius: 0.75rem;
+    background: rgba(18, 18, 20, 0.96);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(16px);
+}
+
+.select-option {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    color: #d4d4d8;
+    background: transparent;
+    text-align: left;
+}
+
+.select-option:hover {
+    background: rgba(56, 189, 248, 0.12);
+    color: #ffffff;
+}
+
+.secondary-button,
+.primary-button {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border-radius: 1rem;
+    font-weight: 700;
+}
+
+.secondary-button {
+    color: #a1a1aa;
+    background: #18181b;
+    border-color: #27272a;
+}
+
+.secondary-button:hover {
+    color: #ffffff;
+    background: #27272a;
+}
+
+.edit-account-item,
+.vm-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    color: #d4d4d8;
+    background: #18181b;
+    border-color: #27272a;
+    padding: 0.8rem 1rem;
+}
+
+.edit-account-item:hover,
+.vm-chip:hover {
+    color: #ffffff;
+    border-color: rgba(56, 189, 248, 0.45);
+}
+
+.vm-add-button {
+    padding: 0 1.5rem;
+    border-radius: 1rem;
+    font-weight: 800;
+}
+
+.vm-chip {
+    font-size: 0.8rem;
+    gap: 0.75rem;
+}
+
+.vm-chip-info {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.vm-chip-info span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 800;
+}
+
+.vm-chip-info small {
+    color: #38bdf8;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.vm-delete-button {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: 0 0 auto;
+    border: 1px solid rgba(239, 68, 68, 0.18);
+    border-radius: 0.6rem;
+    background: rgba(127, 29, 29, 0.18);
+    color: #f87171;
+    transition: 0.2s ease;
+}
+
+.vm-delete-button:hover {
+    border-color: rgba(239, 68, 68, 0.45);
+    background: rgba(127, 29, 29, 0.35);
+    color: #ffffff;
+}
+
+.vm-delete-summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1rem;
+    padding: 1rem;
+    border: 1px solid #1f3b73;
+    border-radius: 1rem;
+    background: rgba(11, 18, 36, 0.75);
+}
+
+.vm-delete-summary span {
+    color: #71717a;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.vm-delete-summary strong {
+    color: #e0f2fe;
+    font-size: 0.8rem;
+}
+
+.vm-delete-table-wrap {
+    max-height: 14rem;
+    overflow: auto;
+    margin-bottom: 1rem;
+    border: 1px solid #27272a;
+    border-radius: 1rem;
+}
+
+.vm-delete-table {
+    width: 100%;
+    min-width: 420px;
+    border-collapse: collapse;
+    color: #d4d4d8;
+    font-size: 0.78rem;
+}
+
+.vm-delete-table th,
+.vm-delete-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid rgba(39, 39, 42, 0.85);
+    text-align: left;
+}
+
+.vm-delete-table th {
+    color: #71717a;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.empty-delete-row {
+    color: #71717a;
+    text-align: center !important;
+}
+
+.danger-button {
+    color: #ffffff;
+    background: #dc2626;
+    box-shadow: 0 0 20px rgba(220, 38, 38, 0.25);
+}
+
+.danger-button:hover {
+    background: #ef4444;
+}
+
+.file-input::file-selector-button {
+    margin-right: 0.5rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: #0ea5e9;
+    color: #ffffff;
+    padding: 0.5rem 1rem;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #3f3f46;
+}
+
+.empty-shine {
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.035), transparent);
+}
+
+.notification-hidden {
+    transform: translate(-50%, -100%);
+}
+
+@media (max-width: 1080px) {
+    .page-content {
+        padding: 1rem;
+    }
+
+    .page-content > .flex:first-of-type,
+    .page-content > .flex:nth-of-type(2),
+    .bg-cardBg > .flex {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .accounts-grid {
+        grid-template-columns: 32px minmax(180px, 1fr) 110px 70px 80px 80px 80px 70px 54px;
+        min-width: 820px;
+    }
+
+    .rounded-2xl.border {
+        overflow-x: auto;
+    }
+}

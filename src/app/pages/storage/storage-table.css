@@ -1,0 +1,33 @@
+.storage-table-box{
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+
+    border: 1px solid;
+    border-color: blue;
+    border-radius: 0.7rem;
+
+    background: linear-gradient(135deg, #13284A, #1E40AF);
+}
+
+.storage-table-header{
+    padding: 0.5rem 1rem;
+}
+
+.storage-table-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Montserrat', sans-serif;
+    color: #E0F2FE;
+    font-size: 0.95rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.storage-table-title i {
+    color: #38BDF8;
+    font-size: 1.1rem;
+}
+

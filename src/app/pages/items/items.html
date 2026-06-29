@@ -1,6 +1,16 @@
 <main class="main">
     <div>
-        <h1 class="last-7-days-items">Weekly drop</h1>
+        <div class="items-hero">
+            <div>
+                <span class="items-kicker">Sapphire inventory</span>
+                <h1 class="last-7-days-items">Weekly drop</h1>
+            </div>
+
+            <span class="items-theme-chip">
+                <i class="ph ph-sparkle"></i>
+                Light / Dark
+            </span>
+        </div>
 
         <div class="items-info">
             <div class="items-info-box">
@@ -9,7 +19,7 @@
             </div>
             <div class="items-info-box">
                 <div class="items-info-box-text">Total value</div>
-                <div class="items-info-values" id="items-total-value">{{ totalValue.toFixed(2) }} €</div>
+                <div class="items-info-values" id="items-total-value">{{ totalValue.toFixed(2) }} &euro;</div>
             </div>
             <div class="items-info-box">
                 <div class="items-info-box-text">Unique items</div>
@@ -90,8 +100,8 @@
                                 <td>{{ item.name }}</td>
                                 <td class="text-center">{{ item.owner }}</td>
                                 <td class="text-center">{{ item.count }}</td>
-                                <td class="text-right">{{ item.price.toFixed(2) }} €</td>
-                                <td class="text-right">{{ itemTotal(item).toFixed(2) }} €</td>
+                                <td class="text-right">{{ item.price.toFixed(2) }} &euro;</td>
+                                <td class="text-right">{{ itemTotal(item).toFixed(2) }} &euro;</td>
                                 <td class="text-center">{{ item.rarity }}</td>
                                 <td class="text-center">View</td>
                             </tr>

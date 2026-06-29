@@ -7,12 +7,20 @@ import { Items } from './pages/items/items';
 import { Accounts } from './pages/accounts/accounts';
 import { Storage } from './pages/storage/storage';
 
+import { Auth } from './pages/auth/auth';
+import { Home } from './pages/home/home';
+
 export const routes: Routes = [
+  { path: 'accounts', redirectTo: 'app/accounts', pathMatch: 'full' },
+
   {
     path: '',
     component: PublicLayout,
     children: [
       // потом сюда Home/Login/Register
+      {path: '', redirectTo: 'home', pathMatch: "full"},
+      {path: 'auth', component: Auth},
+      {path: 'home', component: Home},
     ]
   },
 

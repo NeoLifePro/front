@@ -1,0 +1,78 @@
+<main class="auth-page">
+    <section class="auth-box" [class.register-mode]="isRegisterMode">
+        <div class="auth-header">
+            <p class="eyebrow">NXPANEL access</p>
+            <h1>{{ isRegisterMode ? 'Register' : 'Login' }}</h1>
+            <p>
+                {{ isRegisterMode
+                    ? 'Create a closed project account with invite access.'
+                    : 'Sign in to continue to the NXPANEL dashboard.' }}
+            </p>
+        </div>
+
+        <div class="auth-switch" aria-label="Auth mode">
+            <button
+                type="button"
+                [class.active]="!isRegisterMode"
+                (click)="showLogin()">
+                Login
+            </button>
+            <button
+                type="button"
+                [class.active]="isRegisterMode"
+                (click)="showRegister()">
+                Register
+            </button>
+        </div>
+
+        <div class="forms-shell">
+            <form
+                class="auth-form auth-panel login-panel"
+                [class.active]="!isRegisterMode"
+                [attr.aria-hidden]="isRegisterMode">
+                <label>
+                    <span>Login or email</span>
+                    <input type="text" name="login" autocomplete="username" [disabled]="isRegisterMode">
+                </label>
+
+                <label>
+                    <span>Password</span>
+                    <input type="password" name="password" autocomplete="current-password" [disabled]="isRegisterMode">
+                </label>
+
+                <button class="submit-button" type="submit" [disabled]="isRegisterMode">
+                    Login
+                </button>
+            </form>
+
+            <form
+                class="auth-form auth-panel register-panel"
+                [class.active]="isRegisterMode"
+                [attr.aria-hidden]="!isRegisterMode">
+                <label>
+                    <span>Login</span>
+                    <input type="text" name="register-login" autocomplete="username" [disabled]="!isRegisterMode">
+                </label>
+
+                <label>
+                    <span>Email</span>
+                    <input type="email" name="email" autocomplete="email" [disabled]="!isRegisterMode">
+                </label>
+
+                <label>
+                    <span>Password</span>
+                    <input type="password" name="register-password" autocomplete="new-password" [disabled]="!isRegisterMode">
+                </label>
+
+                <label>
+                    <span>Invite-code</span>
+                    <input type="text" name="invite-code" autocomplete="off" [disabled]="!isRegisterMode">
+                </label>
+
+                <button class="submit-button" type="submit" [disabled]="!isRegisterMode">
+                    Create account
+                </button>
+            </form>
+        </div>
+    </section>
+</main>

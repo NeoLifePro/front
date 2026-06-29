@@ -4,6 +4,6 @@ import { Component } from '@angular/core';
   selector: 'app-storage',
   imports: [],
   templateUrl: './storage.html',
-  styleUrl: './storage.css',
+  styleUrls: ['./storage.css', './storage-table.css']
 })
 export class Storage {}

@@ -1,0 +1,100 @@
+.main {
+    margin: 0;
+    padding: 2rem;
+    background: #070B1A;
+    width: 100%;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+.storage-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.storage-page{
+    padding: 0.5rem 1rem;
+}
+
+.storage-title {
+    font-family: 'Montserrat', sans-serif;
+    color: transparent;
+    background: linear-gradient(90deg, #38BDF8, #2563EB, #6D28D9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    font-weight: 800;
+    font-size: 2rem;
+}
+
+
+.storage-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 0.2rem;
+}
+.storage-info-item{
+    padding: 0.2rem 0.4rem;
+
+    border: 1px solid #225edf;
+    border-radius: 0.9rem;
+
+    box-shadow: 0 0 18px rgba(37, 99, 235, 0.25);
+    transition: 0.2s ease;
+
+    background: #13284A;
+}
+
+.storage-label-acc{
+    font-family: Montserrat, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1100fcbe;
+
+}
+
+.storage-label-banned{
+    font-family: Montserrat, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fc0000cc;
+}
+
+.storage-value{
+    font-family: Montserrat, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #ceb004;
+}
+
+
+
+.storage-acctions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 0.2rem;
+}
+
+.storage-action-btn{
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #225edf;
+    border-radius: 0.9rem;
+
+    box-shadow: 0 0 18px rgba(37, 99, 235, 0.25);
+    transition: 0.2s ease;
+
+    background: #13284A;
+
+    color: #93C5FD;
+    font-family: Montserrat, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.storage-action-btn:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    border-color: #38BDF8;
+    cursor: pointer;
+}

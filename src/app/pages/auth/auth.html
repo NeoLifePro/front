@@ -29,39 +29,41 @@
             <form
                 class="auth-form auth-panel login-panel"
                 [class.active]="!isRegisterMode"
-                [attr.aria-hidden]="isRegisterMode">
+                [attr.aria-hidden]="isRegisterMode"
+                (ngSubmit)="submitLogin()">
                 <label>
                     <span>Login or email</span>
-                    <input type="text" name="login" autocomplete="username" [disabled]="isRegisterMode">
+                    <input type="text" name="login" autocomplete="username" [(ngModel)]="loginForm.login" [disabled]="isRegisterMode || loading">
                 </label>
 
                 <label>
                     <span>Password</span>
-                    <input type="password" name="password" autocomplete="current-password" [disabled]="isRegisterMode">
+                    <input type="password" name="password" autocomplete="current-password" [(ngModel)]="loginForm.password" [disabled]="isRegisterMode || loading">
                 </label>
 
-                <button class="submit-button" type="submit" [disabled]="isRegisterMode">
-                    Login
+                <button class="submit-button" type="submit" [disabled]="isRegisterMode || loading">
+                    {{ loading && !isRegisterMode ? 'Logging in...' : 'Login' }}
                 </button>
             </form>
 
             <form
                 class="auth-form auth-panel register-panel"
                 [class.active]="isRegisterMode"
-                [attr.aria-hidden]="!isRegisterMode">
+                [attr.aria-hidden]="!isRegisterMode"
+                (ngSubmit)="submitRegister()">
                 <label>
                     <span>Login</span>
-                    <input type="text" name="register-login" autocomplete="username" [disabled]="!isRegisterMode">
+                    <input type="text" name="register-login" autocomplete="username" [(ngModel)]="registerForm.username" [disabled]="!isRegisterMode || loading">
                 </label>
 
                 <label>
                     <span>Email</span>
-                    <input type="email" name="email" autocomplete="email" [disabled]="!isRegisterMode">
+                    <input type="email" name="email" autocomplete="email" [(ngModel)]="registerForm.email" [disabled]="!isRegisterMode || loading">
                 </label>
 
                 <label>
                     <span>Password</span>
-                    <input type="password" name="register-password" autocomplete="new-password" [disabled]="!isRegisterMode">
+                    <input type="password" name="register-password" autocomplete="new-password" [(ngModel)]="registerForm.password" [disabled]="!isRegisterMode || loading">
                 </label>
 
                 <label>
@@ -69,10 +71,14 @@
                     <input type="text" name="invite-code" autocomplete="off" [disabled]="!isRegisterMode">
                 </label>
 
-                <button class="submit-button" type="submit" [disabled]="!isRegisterMode">
-                    Create account
+                <button class="submit-button" type="submit" [disabled]="!isRegisterMode || loading">
+                    {{ loading && isRegisterMode ? 'Creating...' : 'Create account' }}
                 </button>
             </form>
         </div>
+
+        @if (errorMessage) {
+            <p class="auth-error">{{ errorMessage }}</p>
+        }
     </section>
 </main>

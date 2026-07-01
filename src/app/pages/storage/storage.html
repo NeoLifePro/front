@@ -1,28 +1,43 @@
 <main class="storage-page">
     <div>
-        
         <div class="storage-header">
-            <h1 class="storage-title">Storage Management</h1>
-            <div class="storage-acctions">
-                <button class="storage-action-btn">Add Storage Account</button>
-                <button class="storage-action-btn">Remove Storage Account</button>
-                <button class="storage-action-btn">Stash All</button>
-            </div>
-        </div>
-        <div class="storage-info">
-            <div class="storage-info-item">
-                <span class="storage-label-acc">Storage Account: </span>
-                <span class="storage-value">0</span>
-            </div>
-            <div class="storage-info-item">
-                <span class="storage-label-banned">Banned: </span>
-                <span class="storage-value">0</span>
-            </div>
-            <div class="storage-info-item">
-                <span class="storage-label-acc">Farm accounts: </span>
-                <span class="storage-value">0</span>
+            <div>
+                <span class="storage-kicker">Sapphire storage</span>
+                <h1 class="storage-title">Storage Management</h1>
             </div>
 
+            <div class="storage-actions">
+                <button class="storage-action-btn" type="button">
+                    <i class="ph ph-plus"></i>
+                    <span>Add Storage</span>
+                </button>
+                <button class="storage-action-btn storage-action-primary" type="button" (click)="stashAll()">
+                    <i class="ph ph-archive-box"></i>
+                    <span>Stash All Linked</span>
+                </button>
+            </div>
+        </div>
+
+        @if (notification) {
+            <div class="storage-notification">
+                <i class="ph ph-check-circle"></i>
+                <span>{{ notification }}</span>
+            </div>
+        }
+
+        <div class="storage-info">
+            <div class="storage-info-item">
+                <span class="storage-label">Storage accounts</span>
+                <strong>{{ storageCount }}</strong>
+            </div>
+            <div class="storage-info-item">
+                <span class="storage-label">Banned</span>
+                <strong>{{ bannedCount }}</strong>
+            </div>
+            <div class="storage-info-item">
+                <span class="storage-label">Linked farm accounts</span>
+                <strong>{{ linkedFarmCount }}</strong>
+            </div>
         </div>
 
         <div class="storage-table-box">
@@ -31,11 +46,115 @@
                     <i class="ph ph-list-dashes"></i>
                     <span>Storage Accounts</span>
                 </div>
-
             </div>
 
-
+            <div class="storage-table-wrap">
+                <table class="storage-table">
+                    <thead>
+                        <tr>
+                            <th>Storage</th>
+                            <th>Status</th>
+                            <th>Linked farm accounts</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (storage of storageAccounts; track storage.login) {
+                            <tr>
+                                <td>
+                                    <div class="storage-account">
+                                        <i class="ph ph-vault"></i>
+                                        <span>{{ storage.login }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-pill" [class.status-banned]="storage.status === 'Banned'">
+                                        {{ storage.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="linked-preview">
+                                        @for (login of storage.linkedFarmAccounts; track login) {
+                                            <span>{{ login }}</span>
+                                        }
+                                        @if (storage.linkedFarmAccounts.length === 0) {
+                                            <em>No farm accounts</em>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button class="table-btn" type="button" (click)="openStorage(storage)">View</button>
+                                        <button class="table-btn table-btn-primary" type="button" (click)="stashStorage(storage)">
+                                            Stash
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </main>
 
+@if (selectedStorage) {
+    <div class="storage-modal">
+        <div class="storage-modal-backdrop" (click)="closeStorage()"></div>
+        <div class="storage-modal-card">
+            <div class="storage-modal-header">
+                <div>
+                    <span class="storage-kicker">Storage account</span>
+                    <h2>{{ selectedStorage.login }}</h2>
+                </div>
+                <button class="modal-close" type="button" (click)="closeStorage()">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+
+            <div class="storage-modal-grid">
+                <section>
+                    <h3>Linked farm accounts</h3>
+                    <div class="farm-list">
+                        @if (selectedStorage.linkedFarmAccounts.length === 0) {
+                            <p class="empty-text">No farm accounts linked</p>
+                        }
+                        @for (login of selectedStorage.linkedFarmAccounts; track login) {
+                            <div class="farm-row">
+                                <div>
+                                    <strong>{{ login }}</strong>
+                                    <span>{{ farmAccount(login)?.balance || '0 items' }}</span>
+                                </div>
+                                <button type="button" (click)="detachFarmAccount(login)">Unlink</button>
+                            </div>
+                        }
+                    </div>
+                </section>
+
+                <section>
+                    <h3>Available accounts</h3>
+                    <div class="farm-list">
+                        @if (availableFarmAccounts.length === 0) {
+                            <p class="empty-text">All farm accounts are linked</p>
+                        }
+                        @for (account of availableFarmAccounts; track account.login) {
+                            <div class="farm-row">
+                                <div>
+                                    <strong>{{ account.login }}</strong>
+                                    <span>{{ account.status }} / {{ account.balance }}</span>
+                                </div>
+                                <button type="button" (click)="attachFarmAccount(account.login)">Link</button>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>
+
+            <button class="modal-stash-btn" type="button" (click)="stashStorage(selectedStorage)">
+                <i class="ph ph-archive-box"></i>
+                <span>Send linked accounts to storage</span>
+            </button>
+        </div>
+    </div>
+}

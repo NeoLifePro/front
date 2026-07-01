@@ -1,11 +1,15 @@
-import { Component } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectorRef, Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { ApiService, WeeklyDropItem } from '../../services/api';
 
 interface DroppedItem {
   name: string;
   owner: string;
   count: number;
   price: number;
+  totalPrice: number;
   rarity: string;
+  imageUrl: string | null;
 }
 
 @Component({
@@ -14,42 +18,26 @@ interface DroppedItem {
   templateUrl: './items.html',
   styleUrl: './items.css',
 })
-export class Items {
+export class Items implements OnInit {
+  readonly placeholderImageUrl = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80">
+      <rect width="80" height="80" rx="14" fill="#08162b"/>
+      <text x="50%" y="54%" text-anchor="middle" fill="#6f96c5" font-size="10" font-family="Arial">ITEM</text>
+    </svg>
+  `);
+
   sortMenuOpen = false;
   selectedSort = 'Count (High to Low)';
+  selectedSortValue = 'count_desc';
   viewMode: 'all' | 'profile' = 'all';
   searchQuery = '';
   readonly pageSize = 10;
   currentPage = 1;
+  loading = false;
 
-  readonly items: DroppedItem[] = [
-    { name: 'Sapphire Blade', owner: 'Lemle', count: 3, price: 12.5, rarity: 'Rare' },
-    { name: 'Crystal Shield', owner: 'Alex', count: 1, price: 28, rarity: 'Epic' },
-    { name: 'Iron Helm', owner: 'Lemle', count: 7, price: 3.2, rarity: 'Common' },
-    { name: 'Mystic Ring', owner: 'Marta', count: 2, price: 15.75, rarity: 'Rare' },
-    { name: 'Golden Boots', owner: 'Alex', count: 1, price: 19.99, rarity: 'Epic' },
-    { name: 'Silver Bow', owner: 'Lemle', count: 4, price: 8.4, rarity: 'Uncommon' },
-    { name: 'Emerald Staff', owner: 'Nikita', count: 1, price: 42, rarity: 'Legendary' },
-    { name: 'Bronze Dagger', owner: 'Marta', count: 9, price: 1.8, rarity: 'Common' },
-    { name: 'Ruby Amulet', owner: 'Lemle', count: 2, price: 17.25, rarity: 'Rare' },
-    { name: 'Shadow Cloak', owner: 'Alex', count: 1, price: 36.3, rarity: 'Epic' },
-    { name: 'Steel Axe', owner: 'Nikita', count: 5, price: 4.6, rarity: 'Uncommon' },
-    { name: 'Moonstone Charm', owner: 'Lemle', count: 1, price: 24.75, rarity: 'Epic' },
-    { name: 'Leather Gloves', owner: 'Marta', count: 12, price: 0.95, rarity: 'Common' },
-    { name: 'Dragon Scale', owner: 'Alex', count: 1, price: 55, rarity: 'Legendary' },
-    { name: 'Frost Wand', owner: 'Lemle', count: 3, price: 9.9, rarity: 'Rare' },
-    { name: 'Hunter Cape', owner: 'Nikita', count: 4, price: 5.25, rarity: 'Uncommon' },
-    { name: 'Obsidian Orb', owner: 'Marta', count: 1, price: 31.4, rarity: 'Epic' },
-    { name: 'Ancient Coin', owner: 'Alex', count: 18, price: 0.7, rarity: 'Common' },
-    { name: 'Storm Hammer', owner: 'Lemle', count: 2, price: 21.1, rarity: 'Rare' },
-    { name: 'Phoenix Feather', owner: 'Nikita', count: 1, price: 63, rarity: 'Legendary' },
-    { name: 'Mana Potion', owner: 'Marta', count: 20, price: 0.45, rarity: 'Common' },
-    { name: 'Arcane Tome', owner: 'Alex', count: 2, price: 14.8, rarity: 'Rare' },
-    { name: 'Violet Gem', owner: 'Lemle', count: 6, price: 2.9, rarity: 'Uncommon' },
-    { name: 'Royal Crown', owner: 'Nikita', count: 1, price: 88, rarity: 'Legendary' },
-    { name: 'Warrior Belt', owner: 'Marta', count: 5, price: 3.75, rarity: 'Uncommon' },
-    { name: 'Sunfire Pendant', owner: 'Alex', count: 1, price: 47.5, rarity: 'Epic' },
-  ];
+  items: DroppedItem[] = [];
+  private readonly imageCache = new Map<string, string | null>();
+  private readonly pendingImageRequests = new Set<string>();
 
   readonly sortOptions = [
     { label: 'Count (High to Low)', value: 'count_desc' },
@@ -58,26 +46,39 @@ export class Items {
     { label: 'Value (High to Low)', value: 'value_desc' },
   ];
 
+  constructor(
+    private readonly api: ApiService,
+    private readonly cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) private readonly platformId: object,
+  ) {}
+
+  ngOnInit(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    window.setTimeout(() => this.loadWeeklyDrop());
+  }
+
   get selectedPage(): string {
     return this.viewMode === 'profile' ? 'All items' : 'Profile item';
   }
 
   get searchPlaceholder(): string {
-    return this.viewMode === 'profile' ? 'profile name...' : 'Search items...';
+    return this.viewMode === 'profile' ? 'Search profile...' : 'Search items...';
   }
 
   get filteredItems(): DroppedItem[] {
     const query = this.searchQuery.trim().toLowerCase();
+    const source = this.viewMode === 'all' ? this.aggregateAllItems() : this.items;
+    const filtered = query
+      ? source.filter((item) => {
+          const target = this.viewMode === 'profile' ? item.owner : item.name;
+          return target.toLowerCase().includes(query);
+        })
+      : [...source];
 
-    if (!query) {
-      return this.items;
-    }
-
-    if (this.viewMode === 'profile') {
-      return this.items.filter((item) => item.owner.toLowerCase().includes(query));
-    }
-
-    return this.items.filter((item) => item.name.toLowerCase().includes(query));
+    return this.sortItems(filtered);
   }
 
   get totalRows(): number {
@@ -106,7 +107,7 @@ export class Items {
   }
 
   get totalValue(): number {
-    return this.filteredItems.reduce((sum, item) => sum + item.count * item.price, 0);
+    return this.filteredItems.reduce((sum, item) => sum + item.totalPrice, 0);
   }
 
   get uniqueItems(): number {
@@ -128,9 +129,11 @@ export class Items {
     this.sortMenuOpen = !this.sortMenuOpen;
   }
 
-  selectSort(label: string): void {
+  selectSort(label: string, value: string): void {
     this.selectedSort = label;
+    this.selectedSortValue = value;
     this.sortMenuOpen = false;
+    this.currentPage = 1;
   }
 
   previousPage(): void {
@@ -146,17 +149,125 @@ export class Items {
   }
 
   itemTotal(item: DroppedItem): number {
-    return item.count * item.price;
+    return item.totalPrice;
   }
 
+  marketUrl(item: DroppedItem): string {
+    return `https://steamcommunity.com/market/listings/730/${encodeURIComponent(item.name)}`;
+  }
 
+  private loadWeeklyDrop(): void {
+    this.loading = true;
 
+    this.api.weeklyItems().subscribe({
+      next: (items) => {
+        this.items = items.map((item) => this.mapWeeklyItem(item));
+        this.currentPage = 1;
+        this.loading = false;
+        this.cdr.detectChanges();
+        this.loadImagesForCurrentItems();
+      },
+      error: () => {
+        this.items = [];
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
 
+  private mapWeeklyItem(item: WeeklyDropItem): DroppedItem {
+    const itemName = item.itemName || 'Unknown item';
+    const wear = item.itemWearAndTear || '';
+    const lowerName = itemName.toLowerCase();
+    const lowerWear = wear.toLowerCase();
 
+    let displayName = itemName;
+    let rarity = wear || 'Drop';
 
+    if (lowerName.includes('case') || lowerName.includes('terminal') || lowerWear === 'case') {
+      rarity = 'Case';
+    } else if (wear && !itemName.includes('(')) {
+      displayName = `${itemName} (${wear})`;
+    }
 
+    return {
+      name: displayName,
+      owner: item.profileLogin || '-',
+      count: item.itemCount,
+      price: item.avgPrice || 0,
+      totalPrice: item.totalPrice || 0,
+      rarity,
+      imageUrl: null,
+    };
+  }
+
+  private loadImagesForCurrentItems(): void {
+    const uniqueNames = Array.from(new Set(this.items.map((item) => item.name)));
+
+    for (const name of uniqueNames) {
+      if (this.imageCache.has(name) || this.pendingImageRequests.has(name)) {
+        continue;
+      }
+
+      this.pendingImageRequests.add(name);
+      this.api.itemImage(name).subscribe({
+        next: (response) => {
+          this.pendingImageRequests.delete(name);
+          this.imageCache.set(name, response.imageUrl);
+          this.items = this.items.map((row) => row.name === name ? { ...row, imageUrl: response.imageUrl } : row);
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.pendingImageRequests.delete(name);
+          this.imageCache.set(name, null);
+        },
+      });
+    }
+  }
+
+  private aggregateAllItems(): DroppedItem[] {
+    const grouped = new Map<string, DroppedItem>();
+
+    for (const item of this.items) {
+      const key = `${item.name}::${item.rarity}`;
+      const existing = grouped.get(key);
+
+      if (!existing) {
+        grouped.set(key, {
+          ...item,
+          owner: '',
+          imageUrl: this.imageCache.get(item.name) ?? item.imageUrl,
+        });
+        continue;
+      }
+
+      const count = existing.count + item.count;
+      const totalPrice = existing.totalPrice + item.totalPrice;
+      grouped.set(key, {
+        ...existing,
+        count,
+        totalPrice,
+        price: count > 0 ? totalPrice / count : 0,
+        imageUrl: this.imageCache.get(item.name) ?? existing.imageUrl,
+      });
+    }
+
+    return Array.from(grouped.values());
+  }
+
+  private sortItems(items: DroppedItem[]): DroppedItem[] {
+    return [...items].sort((a, b) => {
+      switch (this.selectedSortValue) {
+        case 'count_asc':
+          return a.count - b.count;
+        case 'name_asc':
+          return a.name.localeCompare(b.name);
+        case 'value_desc':
+          return b.totalPrice - a.totalPrice;
+        case 'count_desc':
+        default:
+          return b.count - a.count;
+      }
+    });
+  }
 }
-
-
-
-

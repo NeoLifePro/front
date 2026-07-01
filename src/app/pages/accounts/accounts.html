@@ -1,4 +1,4 @@
-<div id="page-accounts" class="page-content active p-6 relative z-10 overflow-hidden">
+<div id="page-accounts" class="accounts-page page-content active p-6 relative z-10 overflow-hidden">
     <div id="accounts-particles"></div>
 
     <div class="flex items-start justify-between mb-4">
@@ -10,18 +10,18 @@
             <div class="flex items-center space-x-3">
                 <div class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-sm">
                     <span class="text-zinc-400">Accs:</span>
-                    <span id="accounts-count" class="text-white font-semibold ml-1">{{ filteredAccounts.length }}</span>
+                    <span id="accounts-count" class="text-white font-semibold ml-1">{{ totalAccounts }}</span>
                 </div>
 
                 <div class="px-3 py-1 rounded-lg bg-red-950-40 border border-red-500-20 text-sm">
                     <span class="text-red-400 font-semibold">
-                        Banned: <span id="accounts-banned-count">{{ bannedCount }}</span>
+                        Banned: <span id="accounts-banned-count">{{ accountInfo.blocked }}</span>
                     </span>
                 </div>
 
                 <div class="px-3 py-1 rounded-lg bg-green-950-40 border border-green-500-20 text-sm">
                     <span class="text-green-400 font-semibold">
-                        Farmed: <span id="accounts-farmed-count">{{ farmedCount }}</span>
+                        Farmed: <span id="accounts-farmed-count">{{ accountInfo.farmed }}</span>
                     </span>
                 </div>
             </div>
@@ -58,7 +58,7 @@
         <div class="flex items-center space-x-4">
             <div class="text-sm text-zinc-500">
                 Total accounts:
-                <span id="accounts-total-count" class="text-white font-semibold">{{ accounts.length }}</span>
+                <span id="accounts-total-count" class="text-white font-semibold">{{ totalAccounts }}</span>
             </div>
             <div class="relative">
                 <i class="ph ph-magnifying-glass absolute left-3 top-1-2 -translate-y-1-2 text-zinc-600"></i>
@@ -88,7 +88,7 @@
             <div class="text-center">Link</div>
         </div>
 
-        @if (filteredAccounts.length === 0) {
+        @if (!loadingAccounts && filteredAccounts.length === 0) {
             <div id="accounts-empty-state" class="h-180 flex items-center justify-center relative overflow-hidden">
                 <div class="absolute inset-0 empty-shine"></div>
 
@@ -107,6 +107,12 @@
                         Add the first account to get started
                     </div>
                 </div>
+            </div>
+        }
+
+        @if (loadingAccounts && filteredAccounts.length === 0) {
+            <div class="h-180 flex items-center justify-center text-zinc-400 text-sm">
+                Loading accounts...
             </div>
         }
 
@@ -136,13 +142,31 @@
             }
         </div>
 
-        <div id="accounts-pagination-container" class="hidden"></div>
+        <div id="accounts-pagination-container" class="flex items-center justify-between px-4 py-3 border-t border-zinc-900 text-xs text-zinc-400">
+            <span>
+                @if (loadingAccounts && filteredAccounts.length > 0) {
+                    Updating...
+                } @else {
+                    Page {{ totalPages === 0 ? 0 : currentPage + 1 }} of {{ totalPages }} · {{ pageSize }} per page
+                }
+            </span>
+            <div class="flex items-center gap-2">
+                <button type="button" class="panel-action-btn" (click)="goToPreviousPage()" [disabled]="currentPage <= 0">
+                    Prev
+                </button>
+                <button type="button" class="panel-action-btn" (click)="goToNextPage()" [disabled]="currentPage + 1 >= totalPages">
+                    Next
+                </button>
+            </div>
+        </div>
     </div>
 
-    <div class="mt-4 bg-cardBg border border-zinc-800 rounded-xl p-4">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <i class="ph ph-desktop text-sky-400 text-2xl"></i>
+    <div class="vm-management-card mt-4 bg-cardBg border border-zinc-800 rounded-xl p-4">
+        <div class="vm-management-content flex items-center justify-between">
+            <div class="vm-management-title flex items-center space-x-3">
+                <div class="vm-management-icon">
+                    <i class="ph ph-desktop"></i>
+                </div>
                 <div>
                     <h3 class="text-white font-semibold">VM Management</h3>
                     <p class="text-zinc-500 text-xs">Configure virtual machine endpoints</p>
@@ -151,7 +175,7 @@
             <button
                 type="button"
                 (click)="openVmManagementModal()"
-                class="vm-manager-button active:scale-95 flex items-center space-x-2">
+                class="vm-manager-button active:scale-95">
                 <i class="ph ph-gear-six"></i>
                 <span>Open Manager</span>
             </button>
@@ -252,7 +276,7 @@
             </div>
             <div>
                 <label class="field-label mb-2 text-center">Upload maFile</label>
-                <input type="file" id="steam-guard-mafile" accept=".maFile" class="form-input sky-focus file-input">
+                <input type="file" id="steam-guard-mafile" accept=".maFile,.mafile,.json" (change)="handleSteamGuardFile($event)" class="form-input sky-focus file-input">
             </div>
             <p class="text-10 text-zinc-600 text-center">
                 Upload your Steam Guard .maFile to verify the account.

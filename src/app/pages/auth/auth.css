@@ -245,6 +245,16 @@ input:focus{
         0 0 22px rgba(37, 99, 235, 0.24);
 }
 
+.auth-error {
+    position: relative;
+    z-index: 1;
+    margin: 1rem 0 0;
+    color: #fca5a5;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-align: center;
+}
+
 @keyframes auth-line-left{
     0%{
         top: -45%;

@@ -300,6 +300,15 @@
     font-weight: 700;
 }
 
+.table-sort-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
 .item-column {
     width: 42%;
 }

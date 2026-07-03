@@ -12,6 +12,9 @@ interface DroppedItem {
   imageUrl: string | null;
 }
 
+type SortField = 'name' | 'owner' | 'count' | 'price' | 'total' | 'rarity';
+type SortDirection = 'asc' | 'desc';
+
 @Component({
   selector: 'app-items',
   imports: [],
@@ -27,8 +30,10 @@ export class Items implements OnInit {
   `);
 
   sortMenuOpen = false;
-  selectedSort = 'Count (High to Low)';
-  selectedSortValue = 'count_desc';
+  selectedSort = 'Value (High to Low)';
+  selectedSortValue = 'value_desc';
+  sortField: SortField = 'total';
+  sortDirection: SortDirection = 'desc';
   viewMode: 'all' | 'profile' = 'all';
   searchQuery = '';
   readonly pageSize = 10;
@@ -43,7 +48,12 @@ export class Items implements OnInit {
     { label: 'Count (High to Low)', value: 'count_desc' },
     { label: 'Count (Low to High)', value: 'count_asc' },
     { label: 'Name (A-Z)', value: 'name_asc' },
+    { label: 'Name (Z-A)', value: 'name_desc' },
+    { label: 'Price (High to Low)', value: 'price_desc' },
+    { label: 'Price (Low to High)', value: 'price_asc' },
     { label: 'Value (High to Low)', value: 'value_desc' },
+    { label: 'Value (Low to High)', value: 'value_asc' },
+    { label: 'Rarity (A-Z)', value: 'rarity_asc' },
   ];
 
   constructor(
@@ -132,8 +142,33 @@ export class Items implements OnInit {
   selectSort(label: string, value: string): void {
     this.selectedSort = label;
     this.selectedSortValue = value;
+    const parsed = this.parseSortValue(value);
+    this.sortField = parsed.field;
+    this.sortDirection = parsed.direction;
     this.sortMenuOpen = false;
     this.currentPage = 1;
+  }
+
+  sortBy(field: SortField): void {
+    if (this.sortField === field) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortField = field;
+      this.sortDirection = field === 'name' || field === 'owner' || field === 'rarity' ? 'asc' : 'desc';
+    }
+
+    this.selectedSortValue = this.sortValueFromState();
+    this.selectedSort = this.sortLabelFromState();
+    this.sortMenuOpen = false;
+    this.currentPage = 1;
+  }
+
+  sortIcon(field: SortField): string {
+    if (this.sortField !== field) {
+      return 'ph ph-caret-up-down';
+    }
+
+    return this.sortDirection === 'asc' ? 'ph ph-caret-up' : 'ph ph-caret-down';
   }
 
   previousPage(): void {
@@ -257,17 +292,71 @@ export class Items implements OnInit {
 
   private sortItems(items: DroppedItem[]): DroppedItem[] {
     return [...items].sort((a, b) => {
-      switch (this.selectedSortValue) {
-        case 'count_asc':
-          return a.count - b.count;
-        case 'name_asc':
-          return a.name.localeCompare(b.name);
-        case 'value_desc':
-          return b.totalPrice - a.totalPrice;
-        case 'count_desc':
+      let result = 0;
+
+      switch (this.sortField) {
+        case 'name':
+          result = a.name.localeCompare(b.name);
+          break;
+        case 'owner':
+          result = a.owner.localeCompare(b.owner);
+          break;
+        case 'price':
+          result = a.price - b.price;
+          break;
+        case 'total':
+          result = a.totalPrice - b.totalPrice;
+          break;
+        case 'rarity':
+          result = a.rarity.localeCompare(b.rarity);
+          break;
+        case 'count':
         default:
-          return b.count - a.count;
+          result = a.count - b.count;
+          break;
       }
+
+      return this.sortDirection === 'asc' ? result : -result;
     });
+  }
+
+  private parseSortValue(value: string): { field: SortField; direction: SortDirection } {
+    const [fieldValue, directionValue] = value.split('_');
+    const direction: SortDirection = directionValue === 'asc' ? 'asc' : 'desc';
+
+    if (fieldValue === 'value') {
+      return { field: 'total', direction };
+    }
+
+    if (fieldValue === 'owner' || fieldValue === 'price' || fieldValue === 'rarity' || fieldValue === 'name' || fieldValue === 'count') {
+      return { field: fieldValue, direction };
+    }
+
+    return { field: 'count', direction: 'desc' };
+  }
+
+  private sortValueFromState(): string {
+    const field = this.sortField === 'total' ? 'value' : this.sortField;
+    return `${field}_${this.sortDirection}`;
+  }
+
+  private sortLabelFromState(): string {
+    const directionLabel = this.sortDirection === 'asc' ? 'Low to High' : 'High to Low';
+
+    switch (this.sortField) {
+      case 'name':
+        return this.sortDirection === 'asc' ? 'Name (A-Z)' : 'Name (Z-A)';
+      case 'owner':
+        return this.sortDirection === 'asc' ? 'Profile (A-Z)' : 'Profile (Z-A)';
+      case 'price':
+        return `Price (${directionLabel})`;
+      case 'total':
+        return `Value (${directionLabel})`;
+      case 'rarity':
+        return this.sortDirection === 'asc' ? 'Rarity (A-Z)' : 'Rarity (Z-A)';
+      case 'count':
+      default:
+        return `Count (${directionLabel})`;
+    }
   }
 }

@@ -21,6 +21,7 @@ export interface RegisterRequest {
   username: string;
   email: string;
   password: string;
+  inviteCode: string;
 }
 
 export interface PageResponse<T> {
@@ -114,7 +115,7 @@ export interface VmPanelSummaryRow {
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
-  private readonly apiBase = '';
+  private readonly apiBase = 'http://45.43.163.112:8080';
 
   constructor(private readonly http: HttpClient) {}
 

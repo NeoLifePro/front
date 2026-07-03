@@ -80,14 +80,44 @@
                 <table class="items-table-content" [class.profile-mode]="viewMode === 'profile'">
                     <thead>
                         <tr>
-                            <th class="item-column">Item</th>
+                            <th class="item-column">
+                                <button class="table-sort-button" type="button" (click)="sortBy('name')">
+                                    <span>Item</span>
+                                    <i [class]="sortIcon('name')"></i>
+                                </button>
+                            </th>
                             @if (viewMode === 'profile') {
-                                <th class="profile-column text-center">Profile</th>
+                                <th class="profile-column text-center">
+                                    <button class="table-sort-button center" type="button" (click)="sortBy('owner')">
+                                        <span>Profile</span>
+                                        <i [class]="sortIcon('owner')"></i>
+                                    </button>
+                                </th>
                             }
-                            <th class="count-column text-center">Count</th>
-                            <th class="price-column text-right">Price</th>
-                            <th class="total-column text-right">Total</th>
-                            <th class="rarity-column text-center">Rarity</th>
+                            <th class="count-column text-center">
+                                <button class="table-sort-button center" type="button" (click)="sortBy('count')">
+                                    <span>Count</span>
+                                    <i [class]="sortIcon('count')"></i>
+                                </button>
+                            </th>
+                            <th class="price-column text-right">
+                                <button class="table-sort-button right" type="button" (click)="sortBy('price')">
+                                    <span>Price</span>
+                                    <i [class]="sortIcon('price')"></i>
+                                </button>
+                            </th>
+                            <th class="total-column text-right">
+                                <button class="table-sort-button right" type="button" (click)="sortBy('total')">
+                                    <span>Total</span>
+                                    <i [class]="sortIcon('total')"></i>
+                                </button>
+                            </th>
+                            <th class="rarity-column text-center">
+                                <button class="table-sort-button center" type="button" (click)="sortBy('rarity')">
+                                    <span>Rarity</span>
+                                    <i [class]="sortIcon('rarity')"></i>
+                                </button>
+                            </th>
                             <th class="actions-column text-center">Actions</th>
                         </tr>
                     </thead>

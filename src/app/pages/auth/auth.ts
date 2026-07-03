@@ -28,6 +28,7 @@ export class Auth implements OnDestroy {
     username: '',
     email: '',
     password: '',
+    inviteCode: '',
   };
 
   constructor(
@@ -115,30 +116,67 @@ export class Auth implements OnDestroy {
       return;
     }
 
+    if (!this.registerForm.inviteCode.trim()) {
+      this.errorMessage = 'ключ не верный';
+      return;
+    }
+
     this.loading = true;
     this.errorMessage = '';
 
-    this.api.register(this.registerForm).pipe(
+    this.api.register({
+      username: this.registerForm.username.trim(),
+      email: this.registerForm.email.trim(),
+      password: this.registerForm.password,
+      inviteCode: this.registerForm.inviteCode.trim(),
+    }).pipe(
       finalize(() => {
         this.loading = false;
+        this.cdr.detectChanges();
       }),
     ).subscribe({
-      next: () => {
-        this.loginForm.login = this.registerForm.username;
-        this.loginForm.password = this.registerForm.password;
-        this.submitLogin();
+      next: (user) => {
+        if (!user.token) {
+          this.errorMessage = 'Registration response did not include JWT token';
+          return;
+        }
+
+        this.authToken.setToken(user.token);
+        this.router.navigateByUrl('/app/items');
       },
       error: (error) => {
-        this.errorMessage = error?.status === 0
-          ? 'Backend is not reachable through Angular proxy'
-          : `Could not create account (${error?.status || 'unknown'})`;
+        this.errorMessage = this.registerErrorMessage(error);
+        this.loading = false;
+        this.cdr.detectChanges();
       },
     });
   }
 
+  private registerErrorMessage(error: { status?: number; error?: unknown }): string {
+    if (error?.status === 0) {
+      return 'Backend is not reachable or CORS blocked the request';
+    }
+
+    const responseMessage = typeof error?.error === 'string' ? error.error.toLowerCase() : '';
+
+    if (responseMessage.includes('invalid invite code')) {
+      return 'ключ не верный';
+    }
+
+    if (error?.status === 409 && responseMessage.includes('username')) {
+      return 'логин уже используется';
+    }
+
+    if (error?.status === 409 && responseMessage.includes('email')) {
+      return 'почта уже используется';
+    }
+
+    return `Could not create account (${error?.status || 'unknown'})`;
+  }
+
   private loginErrorMessage(error: { status?: number; error?: unknown; name?: string }): string {
     if (error?.status === 0) {
-      return 'Backend is not reachable through Angular proxy';
+      return 'Backend is not reachable or CORS blocked the request';
     }
 
     const responseMessage = typeof error?.error === 'string' ? error.error.toLowerCase() : '';

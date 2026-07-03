@@ -68,7 +68,7 @@
 
                 <label>
                     <span>Invite-code</span>
-                    <input type="text" name="invite-code" autocomplete="off" [disabled]="!isRegisterMode">
+                    <input type="text" name="invite-code" autocomplete="off" [(ngModel)]="registerForm.inviteCode" [disabled]="!isRegisterMode || loading">
                 </label>
 
                 <button class="submit-button" type="submit" [disabled]="!isRegisterMode || loading">

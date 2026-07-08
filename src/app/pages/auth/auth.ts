@@ -152,12 +152,17 @@ export class Auth implements OnDestroy {
     });
   }
 
-  private registerErrorMessage(error: { status?: number; error?: unknown }): string {
+  private registerErrorMessage(error: { status?: number; error?: unknown; message?: string }): string {
     if (error?.status === 0) {
       return 'Backend is not reachable or CORS blocked the request';
     }
 
     const responseMessage = typeof error?.error === 'string' ? error.error.toLowerCase() : '';
+    const errorMessage = error?.message?.toLowerCase() || '';
+
+    if (error?.status === 200 || responseMessage.includes('<!doctype html') || errorMessage.includes('http failure during parsing')) {
+      return 'API proxy is not configured for this domain';
+    }
 
     if (responseMessage.includes('invalid invite code')) {
       return 'ключ не верный';
@@ -174,12 +179,17 @@ export class Auth implements OnDestroy {
     return `Could not create account (${error?.status || 'unknown'})`;
   }
 
-  private loginErrorMessage(error: { status?: number; error?: unknown; name?: string }): string {
+  private loginErrorMessage(error: { status?: number; error?: unknown; name?: string; message?: string }): string {
     if (error?.status === 0) {
       return 'Backend is not reachable or CORS blocked the request';
     }
 
     const responseMessage = typeof error?.error === 'string' ? error.error.toLowerCase() : '';
+    const errorMessage = error?.message?.toLowerCase() || '';
+
+    if (error?.status === 200 || responseMessage.includes('<!doctype html') || errorMessage.includes('http failure during parsing')) {
+      return 'API proxy is not configured for this domain';
+    }
 
     if (responseMessage.includes('ban')) {
       return 'your account is banned';

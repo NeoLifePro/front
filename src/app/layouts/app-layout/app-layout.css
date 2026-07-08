@@ -54,6 +54,13 @@
     gap: 12px;
     padding: 0.65rem 0.55rem 1.1rem;
     border-bottom: 1px solid var(--layout-border);
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 0.18s ease;
+}
+
+.aside-logo:hover {
+    opacity: 0.82;
 }
 
 .sapphire-icon {

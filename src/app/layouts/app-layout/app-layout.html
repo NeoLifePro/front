@@ -1,14 +1,14 @@
 <main class="main">
   <aside class="aside">
     <div class="aside-content">
-      <div class="aside-logo">
+      <a class="aside-logo" routerLink="/home" aria-label="Go to home">
         <img class="sapphire-icon" src="/sapphire_icon_clean_512.png" alt="Sapphire">
 
         <div class="logo-text">
           <span>NXPANEL</span>
           <span>Sapphire Edition</span>
         </div>
-      </div>
+      </a>
 
       <div class="aside-buttons">
         <a routerLink="/app/items" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active" class="nav-button">
@@ -20,11 +20,12 @@
           <i class="ph ph-users-three"></i>
           <span>Accounts</span>
         </a>
-
+        <!--
         <a routerLink="/app/storage" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active" class="nav-button">
           <i class="ph ph-database"></i>
           <span>Storage</span>
         </a>
+        -->
       </div>
     </div>
 

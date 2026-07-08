@@ -115,7 +115,13 @@ export interface VmPanelSummaryRow {
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
-  private readonly apiBase = 'http://45.43.163.112:8080';
+  private get apiBase() {
+    if (typeof window !== 'undefined' && ['nx-panel.com', 'www.nx-panel.com'].includes(window.location.hostname)) {
+      return 'https://api.nx-panel.com';
+    }
+
+    return 'http://45.43.163.112:8080';
+  }
 
   constructor(private readonly http: HttpClient) {}
 

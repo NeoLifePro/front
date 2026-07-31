@@ -33,6 +33,9 @@ export class AppLayout {
 
     this.activeUser = tokenUser;
 
+    // Start loading Storage while the user is still on another dashboard page.
+    this.api.preloadStorage();
+
     this.api.me().subscribe({
       next: (user) => {
         this.activeUser = {
@@ -48,6 +51,7 @@ export class AppLayout {
   }
 
   logout(): void {
+    this.api.invalidateStorageCache();
     this.authToken.clearToken();
     this.router.navigateByUrl('/auth');
   }

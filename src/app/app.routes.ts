@@ -9,6 +9,7 @@ import { Storage } from './pages/storage/storage';
 
 import { Auth } from './pages/auth/auth';
 import { Home } from './pages/home/home';
+import { Machines } from './pages/machines/machines';
 
 export const routes: Routes = [
   { path: 'accounts', redirectTo: 'app/accounts', pathMatch: 'full' },
@@ -32,6 +33,7 @@ export const routes: Routes = [
       { path: 'items', component: Items },
       { path: 'accounts', component: Accounts },
       { path: 'storage', component: Storage },
+      { path: 'machines' , component: Machines},
     ]
   },
 

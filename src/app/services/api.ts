@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { timeout } from 'rxjs';
+import { Observable, shareReplay, tap, timeout } from 'rxjs';
 
 export type UserRole = 'user' | 'admin' | 'moderation' | 'support';
 
@@ -105,6 +105,59 @@ export interface UpdateAccountRequest {
   blocked?: boolean;
 }
 
+export interface StashFarmAccount {
+  profileId: number;
+  login: string;
+  vmName: string | null;
+  farmed: boolean;
+  blocked: boolean;
+}
+export interface StashAccountRow {
+  profileId: number;
+  login: string;
+  email: string;
+  blocked: boolean;
+  hasSteamGuard: boolean;
+  linkedAccounts: StashFarmAccount[];
+}
+export interface StorageSnapshot {
+  stashes: StashAccountRow[];
+  farmAccounts: StashFarmAccount[];
+}
+export interface SaveStashRequest {
+  login?: string;
+  email?: string;
+  password?: string;
+  blocked: boolean;
+  farmProfileIds: number[];
+}
+export interface MachineApiRow {
+  id: number;
+  deviceKey: string;
+  name: string;
+  status: 'online' | 'offline';
+  ip: string | null;
+  os: string | null;
+  cpu: string | null;
+  ram: string | null;
+  disk: string | null;
+  lastSeen: string;
+  cpuUsage: number;
+  ramUsage: number;
+  diskUsage: number;
+  hasWarning: boolean;
+}
+
+export interface MachineLogApiRow {
+  id: number;
+  machineId: number;
+  machine: string;
+  level: 'info' | 'warning' | 'error';
+    source?: 'system' | 'panel' | 'farm';
+    category?: string | null;
+  message: string;
+  createdAt: string;
+}
 export interface VmPanelSummaryRow {
   vmName: string;
   active: boolean;
@@ -115,12 +168,14 @@ export interface VmPanelSummaryRow {
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
-  private get apiBase() {
-    if (typeof window !== 'undefined' && ['nx-panel.com', 'www.nx-panel.com'].includes(window.location.hostname)) {
-      return 'https://api.nx-panel.com';
-    }
+  private storageSnapshotCache$?: Observable<StorageSnapshot>;
 
-    return 'http://45.43.163.112:8080';
+  private get apiBase() {
+    //if (typeof window !== 'undefined' && ['nx-panel.com', 'www.nx-panel.com'].includes(window.location.hostname)) {
+    //  return 'https://api.nx-panel.com';
+    //}
+
+    return 'http://localhost:8080';
   }
 
   constructor(private readonly http: HttpClient) {}
@@ -163,6 +218,20 @@ export class ApiService {
     return this.http.put<{ ok: boolean; profileId: number }>(`${this.apiBase}/api/accounts/${profileId}`, body);
   }
 
+  machines() {
+    return this.http.get<MachineApiRow[]>(`${this.apiBase}/api/machines`);
+  }
+
+  machineLogs(machineId?: number, source?: 'system' | 'application') {
+      let params = new HttpParams();
+      if (machineId != null) params = params.set('machineId', machineId);
+      if (source) params = params.set('source', source);
+      return this.http.get<MachineLogApiRow[]>(`${this.apiBase}/api/machines/logs`, { params });
+    }
+
+  deleteMachine(machineId: number) {
+    return this.http.delete<{ ok: boolean; machineId: number }>(`${this.apiBase}/api/machines/${machineId}`);
+  }
   vmSummary() {
     return this.http.get<VmPanelSummaryRow[]>(`${this.apiBase}/api/vm-panels/summary`);
   }
@@ -184,13 +253,57 @@ export class ApiService {
     });
   }
 
-  importSteamGuard(profileLogin: string, mafile: File) {
+  importSteamGuard(profileLogin: string, mafile: File, tradeToken = '') {
     const form = new FormData();
     form.append('profileLogin', profileLogin);
     form.append('mafile', mafile);
-    return this.http.post<{ success: boolean; message: string }>(`${this.apiBase}/api/steamguard/import-by-login`, form);
+    if (tradeToken.trim()) form.append('tradeToken', tradeToken.trim());
+    return this.http.post<{ success: boolean; message: string }>(`${this.apiBase}/api/steamguard/import-by-login`, form).pipe(tap(() => this.invalidateStorageCache()));
   }
 
+  saveSteamTradeToken(profileLogin: string, tradeToken: string) {
+    const form = new FormData();
+    form.append('profileLogin', profileLogin);
+    form.append('tradeToken', tradeToken.trim());
+    return this.http.post<{ success: boolean; message: string }>(this.apiBase + '/api/steamguard/trade-token-by-login', form).pipe(tap(() => this.invalidateStorageCache()));
+  }
+
+  storageSnapshot(force = false) {
+    if (force || !this.storageSnapshotCache$) {
+      this.storageSnapshotCache$ = this.http
+        .get<StorageSnapshot>(this.apiBase + '/api/stashes/snapshot')
+        .pipe(shareReplay({ bufferSize: 1, refCount: false }));
+    }
+    return this.storageSnapshotCache$;
+  }
+
+  preloadStorage() {
+    this.storageSnapshot().subscribe({ error: () => this.invalidateStorageCache() });
+  }
+
+  invalidateStorageCache() {
+    this.storageSnapshotCache$ = undefined;
+  }
+
+  stashes() {
+    return this.http.get<StashAccountRow[]>(`${this.apiBase}/api/stashes`);
+  }
+
+  createStash(body: SaveStashRequest) {
+    return this.http.post<StashAccountRow>(`${this.apiBase}/api/stashes`, body).pipe(tap(() => this.invalidateStorageCache()));
+  }
+
+  updateStash(stashId: number, body: SaveStashRequest) {
+    return this.http.put<StashAccountRow>(`${this.apiBase}/api/stashes/${stashId}`, body).pipe(tap(() => this.invalidateStorageCache()));
+  }
+
+  deleteStash(stashId: number) {
+    return this.http.delete<{ ok: boolean; released: number }>(`${this.apiBase}/api/stashes/${stashId}`).pipe(tap(() => this.invalidateStorageCache()));
+  }
+
+  stashAssignment(farmProfileId: number) {
+    return this.http.get<{ stashProfileId: number; stashLogin: string; stashEmail: string }>(`${this.apiBase}/api/stashes/assignment`, { params: { farmProfileId } });
+  }
   lastDropInfo() {
     return this.http.get<LastDropInfo>(`${this.apiBase}/api/lastdrop/infopanel`);
   }
@@ -209,3 +322,4 @@ export class ApiService {
     });
   }
 }
+

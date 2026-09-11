@@ -1,19 +1,24 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+﻿import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 import { AuthTokenService } from './auth-token';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  const token = inject(AuthTokenService).getToken();
+  const authToken = inject(AuthTokenService);
+  const router = inject(Router);
+  const token = authToken.getToken();
+  if (!token) return next(request);
 
-  if (!token) {
-    return next(request);
-  }
-
-  return next(
-    request.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`,
-      },
+  return next(request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(
+    catchError((error) => {
+      // Ignore a late response from an old session after another login.
+      if (error.status === 401 && authToken.getToken() === token &&
+          !/\/api\/auth\/(login|register)$/.test(request.url)) {
+        authToken.clearToken();
+        void router.navigateByUrl('/auth');
+      }
+      return throwError(() => error);
     }),
   );
 };

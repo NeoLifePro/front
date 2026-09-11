@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+﻿import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, shareReplay, tap, timeout } from 'rxjs';
 
@@ -192,8 +192,12 @@ export class ApiService {
     return this.http.post<AuthUser>(`${this.apiBase}/api/auth/register`, body).pipe(timeout(10000));
   }
 
+  refresh() {
+    return this.http.post<void>(`${this.apiBase}/api/auth/refresh`, {}).pipe(timeout(10000));
+  }
+
   logout() {
-    return this.http.get(`${this.apiBase}/logout`, { responseType: 'text' });
+    return this.http.post<void>(`${this.apiBase}/api/auth/logout`, {});
   }
 
   accountInfo() {

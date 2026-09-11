@@ -101,10 +101,10 @@ export class Auth implements OnDestroy {
         const user = result.user;
 
         if (!user.token) {
-          this.errorMessage = 'Login response did not include JWT token';
+          this.errorMessage = 'Login response did not include token';
           return;
         }
-        this.authToken.setToken(user.token);
+        this.authToken.setToken(user.token, user);
         this.router.navigateByUrl('/app/items');
       },
     });
@@ -137,11 +137,11 @@ export class Auth implements OnDestroy {
     ).subscribe({
       next: (user) => {
         if (!user.token) {
-          this.errorMessage = 'Registration response did not include JWT token';
+          this.errorMessage = 'Registration response did not include token';
           return;
         }
 
-        this.authToken.setToken(user.token);
+        this.authToken.setToken(user.token, user);
         this.router.navigateByUrl('/app/items');
       },
       error: (error) => {
